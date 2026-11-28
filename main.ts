@@ -13,7 +13,7 @@
 // grader, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDossier } from "./vendor/makefun-frontend.ts";
@@ -21,17 +21,37 @@ import { buildDossier } from "./vendor/makefun-frontend.ts";
 const repoRoot = fileURLToPath(new URL(".", import.meta.url));
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 
-// Start from a clean output directory so a second run writes exactly the
-// same bytes as the first (the entry runs twice and both runs must match).
+// cpSync keeps the source's modes, and the repo is read-only in the grader
+// (files 0444, directories 0555), so the copies are read-only too. The
+// next run starts by deleting this directory, and deleting files out of a
+// read-only directory is refused (EACCES) — so hand the copies owner-write
+// back. Only the modes change; the bytes are untouched.
+function makeWritableTree(dir: string): void {
+  chmodSync(dir, 0o755);
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      makeWritableTree(path);
+    } else if (entry.isFile()) {
+      chmodSync(path, 0o644);
+    }
+  }
+}
+
+// A previous run's copies are read-only (see makeWritableTree), so make
+// what is already here writable before removing it.
+if (existsSync(outputDir)) makeWritableTree(outputDir);
 rmSync(outputDir, { recursive: true, force: true });
 mkdirSync(outputDir, { recursive: true });
 mkdirSync(join(outputDir, "screenshots"), { recursive: true });
 
 cpSync(join(repoRoot, "app"), join(outputDir, "app"), { recursive: true });
+makeWritableTree(join(outputDir, "app"));
 if (existsSync(join(repoRoot, "screenshots"))) {
   cpSync(join(repoRoot, "screenshots"), join(outputDir, "screenshots"), {
     recursive: true,
   });
+  makeWritableTree(join(outputDir, "screenshots"));
 }
 
 // The scorer's own caps, as the kit's starter documents them: at most 4
