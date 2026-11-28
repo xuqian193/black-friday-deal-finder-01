@@ -148,7 +148,7 @@ export function dealDetail(deal, others) {
       .join("");
     compare =
       "<section class=\"compare\"><h2>Same product at other stores</h2>" +
-      "<table><thead><tr><th>Store</th><th>Sale</th><th>Usual</th><th>Off</th><th></th></tr></thead><tbody>" +
+      "<table><thead><tr><th>Store</th><th>Sale</th><th>Usual</th><th>Off</th><th>Best</th></tr></thead><tbody>" +
       "<tr class=\"this-store\"><td>" +
       esc(deal.store) +
       " (this deal)</td><td>" +
