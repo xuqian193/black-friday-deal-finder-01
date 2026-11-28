@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dealcheck — Real Black Friday &amp; Cyber Monday Deals, Checked 28 Nov 2026</title>
+<meta name="description" content="39 real Black Friday and Cyber Monday deals, each checked on 28 November 2026 at its store, with sale price, usual price, discount and an honest verdict on whether it is really a deal.">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <span class="kicker">Black Friday &middot; Cyber Monday 2026</span>
+    <h1>Dealcheck — <em>real deals, checked today.</em></h1>
+    <p class="tagline">39 Black Friday and Cyber Monday deals, each one read at its store on <strong>28 November 2026</strong>. Every card shows the sale price, the usual price, the discount, when it was checked — and an honest verdict on whether it is really a deal.</p>
+  </div>
+</header>
+
+<div id="stats"></div>
+
+<main>
+  <section id="list-view">
+    <div class="controls" role="search">
+      <div class="controls-row">
+        <div class="field grow">
+          <label for="search">Search deals</label>
+          <input type="search" id="search" placeholder="Try &ldquo;airpods&rdquo;, &ldquo;TV&rdquo;, &ldquo;LEGO&rdquo;&hellip;" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="category">Category</label>
+          <select id="category"></select>
+        </div>
+        <div class="field">
+          <label for="store">Store</label>
+          <select id="store"></select>
+        </div>
+        <div class="field">
+          <label for="discount">At least</label>
+          <select id="discount">
+            <option value="0">Any discount</option>
+            <option value="20">20% off</option>
+            <option value="30">30% off</option>
+            <option value="40">40% off</option>
+            <option value="50">50% off</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="verdict">Verdict</label>
+          <select id="verdict">
+            <option value="all">Any verdict</option>
+            <option value="new-low">New low</option>
+            <option value="strong">Strong deal</option>
+            <option value="routine">Routine cut</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sort">Sort by</label>
+          <select id="sort">
+            <option value="discount">Biggest discount</option>
+            <option value="saved">Most dollars saved</option>
+            <option value="price-low">Lowest price</option>
+            <option value="price-high">Highest price</option>
+            <option value="name">Name A–Z</option>
+          </select>
+        </div>
+        <label class="field check-field" for="real-only">
+          <input type="checkbox" id="real-only"> Real deals only
+        </label>
+        <a class="button" href="#/" id="clear-filters">Clear</a>
+      </div>
+      <div id="result-line"></div>
+    </div>
+    <div class="deal-grid" id="deal-list"></div>
+  </section>
+
+  <section id="detail-view" hidden></section>
+</main>
+
+<section class="method" aria-label="How deals are checked">
+  <div class="method-box">
+    <h2>How a deal earns its badge</h2>
+    <p>Every price on this page was read on 28 November 2026 — on the store's own product page, or in a deals roundup that names the store and was cross-checked against a second source. Nothing here was guessed, and no store link was made up: each one opens the product at that store.</p>
+    <ul>
+      <li><strong>New low</strong> — the lowest price we could find for it, or a cut of 40% or more on a real list price.</li>
+      <li><strong>Strong deal</strong> — a genuine cut worth acting on: 20–39% off, or a big dollar saving.</li>
+      <li><strong>Routine cut</strong> — a real cut, but a small one. The card says so instead of hyping it.</li>
+      <li><strong>List-price honesty</strong> — where a list price looks inflated we say so on the card (see the Dyson V9 note: its true saving is about $180, not $330).</li>
+    </ul>
+    <p>Prices move during Black Friday week and stock runs out. Confirm the price in your cart before paying. Sale end dates are the stores' own: most Best Buy doorbusters end 28 November, Walmart and Target sales end 29 November, Amazon runs to Cyber Monday, 30 November.</p>
+  </div>
+</section>
+
+<footer class="site-footer">
+  Dealcheck is an independent deal finder. It is not affiliated with Amazon, Best Buy, Walmart, Target, Costco, Nike or adidas, and it takes no commission on the links. All deals checked 28 November 2026.
+</footer>
+</body>
+</html>
