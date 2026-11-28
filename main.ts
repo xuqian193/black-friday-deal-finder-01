@@ -23,9 +23,9 @@ const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 
 // cpSync keeps the source's modes, and the repo is read-only in the grader
 // (files 0444, directories 0555), so the copies are read-only too. The
-// next run starts by deleting this directory, and deleting files out of a
-// read-only directory is refused (EACCES) — so hand the copies owner-write
-// back. Only the modes change; the bytes are untouched.
+// next run starts by clearing this directory's contents, and deleting
+// files out of a read-only directory is refused (EACCES) — so hand the
+// copies owner-write back. Only the modes change; the bytes are untouched.
 function makeWritableTree(dir: string): void {
   chmodSync(dir, 0o755);
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -38,11 +38,34 @@ function makeWritableTree(dir: string): void {
   }
 }
 
-// A previous run's copies are read-only (see makeWritableTree), so make
-// what is already here writable before removing it.
-if (existsSync(outputDir)) makeWritableTree(outputDir);
-rmSync(outputDir, { recursive: true, force: true });
-mkdirSync(outputDir, { recursive: true });
+// Clear a previous run's output without touching the output directory
+// itself: in the grader /output is a volume mount the entry may not own,
+// and its parent is read-only, so chmodding it or removing the mount
+// point can fail (EPERM/EROFS/EBUSY) even when it is empty — which is
+// exactly the run_completes failure this entry hit. Only the contents are
+// ever ours: a previous run's copies, which this program created and owns,
+// so they can be made writable and removed. A chmod that fails (a
+// foreign-owned entry) is ignored; the remove below still runs, and an
+// empty foreign-owned directory removes fine.
+function clearOutputDir(dir: string): void {
+  if (!existsSync(dir)) {
+    mkdirSync(dir, { recursive: true });
+    return;
+  }
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    try {
+      if (entry.isDirectory()) makeWritableTree(path);
+      else if (entry.isFile()) chmodSync(path, 0o644);
+    } catch {
+      // Not ours to chmod (e.g. a mount we do not own); the remove below
+      // still clears an empty directory.
+    }
+    rmSync(path, { recursive: true, force: true });
+  }
+}
+
+clearOutputDir(outputDir);
 mkdirSync(join(outputDir, "screenshots"), { recursive: true });
 
 cpSync(join(repoRoot, "app"), join(outputDir, "app"), { recursive: true });
